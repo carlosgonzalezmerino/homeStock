@@ -9,12 +9,16 @@ from app.settings import settings
 
 _engine: Engine | None = None
 
+# Recycle pooled MariaDB/MySQL connections well before MariaDB's default 8h wait_timeout.
+POOL_RECYCLE_SECONDS = 1800
+
 
 def get_engine(url: str = settings.database_url) -> Engine:
     """Builds a database engine.
 
     An in-memory SQLite URL gets a shared connection, so every session sees the same
-    data.
+    data. Network databases enable `pool_pre_ping` and periodic connection recycling
+    so idle sockets closed by MariaDB/MySQL recover automatically.
 
     Args:
         url: The SQLAlchemy URL of the database.
@@ -23,7 +27,11 @@ def get_engine(url: str = settings.database_url) -> Engine:
         The engine for that database.
     """
     if not url.startswith("sqlite"):
-        return create_engine(url)
+        return create_engine(
+            url,
+            pool_pre_ping=True,
+            pool_recycle=POOL_RECYCLE_SECONDS,
+        )
 
     connect_args = {"check_same_thread": False}
     if url == "sqlite://":
@@ -120,11 +128,14 @@ def atomic(session: Session) -> Iterator[None]:
         yield
         return
     session.info[_ATOMIC_KEY] = True
+    committed = False
     try:
         yield
         session.commit()
-    except BaseException:
-        session.rollback()
-        raise
+        committed = True
     finally:
+        # Anything that leaves the block without committing rolls back, whatever
+        # the cause. There is no `except`, so the error continues untouched.
+        if not committed:
+            session.rollback()
         session.info.pop(_ATOMIC_KEY, None)

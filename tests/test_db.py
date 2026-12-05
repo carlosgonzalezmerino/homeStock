@@ -24,6 +24,14 @@ def test_get_engine_non_sqlite_url_uses_that_dialect() -> None:
     assert engine.dialect.name == "mysql"
 
 
+def test_get_engine_non_sqlite_enables_pool_pre_ping_and_recycle() -> None:
+    engine = db_module.get_engine(
+        "mysql+pymysql://user:secret@localhost:3306/homestock"
+    )
+    assert engine.pool._pre_ping is True
+    assert engine.pool._recycle == db_module.POOL_RECYCLE_SECONDS
+
+
 def test_get_engine_in_memory_sqlite_shares_data_between_sessions() -> None:
     engine = db_module.get_engine("sqlite://")
     with Session(engine) as writer:

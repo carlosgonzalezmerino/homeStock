@@ -30,7 +30,10 @@ COPY --from=frontend-build /app/frontend/dist ./frontend/dist
 # Serve frontend from FastAPI
 COPY docker/serve_static.py ./docker/serve_static.py
 
-EXPOSE 8000
+EXPOSE 8100
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/api/health', timeout=3)" || exit 1
 
 # Apply pending migrations before serving, so the schema always matches the code
 CMD ["sh", "-c", "uv run alembic upgrade head && uv run uvicorn docker.serve_static:app --host 0.0.0.0 --port 8100"]
