@@ -45,6 +45,7 @@ En un iPad fijo en la cocina junto a la basura o la encimera, el gesto que quere
 | Módulo | Responsabilidad | API pública |
 |---|---|---|
 | `src/scanner/BarcodeCameraScanner.ts` | Motor de cámara continua con soporte de `facingMode` configurable. | `BarcodeCameraScannerOptions.facingMode?: CameraFacingMode`; `BarcodeCameraScanner.start(video)` / `stop()` |
+| `src/scanner/wasmDetector.ts` | Fallback de detección para Safari/iPadOS basado en `barcode-detector` (`zxing-wasm` C++ en WebAssembly) con `.wasm` servido localmente. | `WASM_FORMATS`, `createWasmBarcodeDetector(log)` |
 | `src/hooks/useScanner.ts` | Adaptador React alrededor de `BarcodeCameraScanner`. | `UseScannerOptions.facingMode?: CameraFacingMode`; `useScanner(onDetect, options)` |
 | `src/utils/kitchenCamera.ts` | Persistencia envuelta en `localStorage` para la cámara preferida de `/cocina`. | `CameraFacingMode`, `DEFAULT_KITCHEN_CAMERA`, `readStoredKitchenCamera()`, `writeStoredKitchenCamera(facing)` |
 | `src/hooks/useWakeLock.ts` | Solicita y libera `navigator.wakeLock` de forma segura en navegadores con o sin soporte. | `useWakeLock(active: boolean): boolean` |
@@ -140,4 +141,4 @@ sequenceDiagram
 |---|---|
 | `cd frontend && npm run check` (`tsc --noEmit` + `vitest run`) | **50 ficheros, 571 tests en verde** (incluidos `Kitchen.test.tsx`, `kitchenCamera.test.ts`, `useWakeLock.test.tsx`, `Settings.test.tsx` y los 27 + 22 tests previos de `/scan`) |
 | `cd frontend && npm run build` (`tsc -b && vite build`) | Verde (`dist/` y Service Worker PWA generados) |
-| Prueba física en iPad Pro 2015 en `https://192.168.95.50/cocina` | Pendiente tras redesplegar el contenedor con la nueva build (comprobar enfoque de cámara frontal vs trasera y Modo Guiado / bloqueo automático) |
+| Prueba física en iPad Pro 2015 en `https://192.168.95.50/cocina` | Confirmado escaneo con cámara trasera; sustituido el fallback `@zxing/library` por `barcode-detector` (`zxing-wasm` local sin CDN) + guarda `videoWidth === 0` + `willReadFrequently` para mejorar detección en Safari y exprimir la cámara frontal |

@@ -1,11 +1,10 @@
-import { BrowserMultiFormatReader } from "@zxing/browser";
-import { NotFoundException } from "@zxing/library";
 import { describeError } from "@/utils/errors";
 import {
   createBarcodeDetector,
   type DiagnosticLogger,
   type NativeBarcodeDetector,
 } from "./barcodeDetector";
+import { createWasmBarcodeDetector } from "./wasmDetector";
 
 /** Lifecycle states of the camera scanner. */
 export type ScannerState = "idle" | "starting" | "scanning" | "error";
@@ -227,23 +226,21 @@ export class BarcodeCameraScanner {
     });
   }
 
-  /** Starts the ZXing frame loop used when the browser has no native detector. */
+  /** Starts the ZXing-WASM frame loop used when the browser has no native detector. */
   private startZxingDetection(video: HTMLVideoElement): void {
-    const reader = new BrowserMultiFormatReader();
+    const detector = createWasmBarcodeDetector(this.options.onLog);
     const canvas = document.createElement("canvas");
     let lastDecodeAt = Number.NEGATIVE_INFINITY;
-    this.options.onLog("ZXing fallback: starting frame loop");
+    this.options.onLog("ZXing-WASM fallback: starting frame loop");
     this.runFrameLoop(video, "ZXing frames", async (frame) => {
       const now = performance.now();
-      if (!isDecodeDue(now, lastDecodeAt)) return null;
+      if (!isDecodeDue(now, lastDecodeAt) || frame.videoWidth === 0 || frame.videoHeight === 0) {
+        return null;
+      }
       lastDecodeAt = now;
       copyFrameToCanvas(frame, canvas);
-      try {
-        return reader.decodeFromCanvas(canvas).getText();
-      } catch (error) {
-        if (error instanceof NotFoundException) return null;
-        throw error;
-      }
+      const results = await detector.detect(canvas);
+      return results.length > 0 ? results[0].rawValue : null;
     });
   }
 
@@ -368,7 +365,7 @@ export function isDecodeDue(now: number, lastDecodeAt: number): boolean {
 function copyFrameToCanvas(video: HTMLVideoElement, canvas: HTMLCanvasElement): void {
   if (canvas.width !== video.videoWidth) canvas.width = video.videoWidth;
   if (canvas.height !== video.videoHeight) canvas.height = video.videoHeight;
-  const context = canvas.getContext("2d");
+  const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) throw new Error("Canvas 2D context unavailable");
   context.drawImage(video, 0, 0, canvas.width, canvas.height);
 }
