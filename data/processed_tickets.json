@@ -1,0 +1,19 @@
+{
+  "tickets": {
+    "a02aa1d8983d924e": {
+      "applied_at": "2026-12-06T10:20:01+00:00",
+      "date": "2026-11-25",
+      "receipt_id": "34753253",
+      "store": "mercadona",
+      "summary": {
+        "aliases_saved": 41,
+        "applied": 32,
+        "created": 1,
+        "errors": 0,
+        "removed_from_shopping_list": 1
+      },
+      "total": 202.88
+    }
+  },
+  "version": 1
+}

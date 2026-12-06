@@ -1,0 +1,253 @@
+{
+  "stores": {
+    "mercadona": {
+      "abrillantador lavavajillas liquido bosque verde": {
+        "action": "ignore",
+        "ean": null,
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "aguacate": {
+        "action": "map",
+        "ean": "2303858003635",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "arandanos enteros hacendado ultracongelados": {
+        "action": "map",
+        "ean": "8480000610935",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "arroz albufera hacendado": {
+        "action": "map",
+        "ean": "8402001016196",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "arroz integral largo hacendado": {
+        "action": "map",
+        "ean": "8480000051844",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "atun claro al natural hacendado": {
+        "action": "map",
+        "ean": "8480000180186",
+        "multiplier": 6.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "bolsas para residuos caninos nuske doggy bags": {
+        "action": "ignore",
+        "ean": null,
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "bolsas zip congelacion medianas bosque verde reutilizables": {
+        "action": "ignore",
+        "ean": null,
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "caldo de pollo hacendado": {
+        "action": "map",
+        "ean": "8402001028823",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "caldo de verduras casero gallina blanca": {
+        "action": "map",
+        "ean": "8410300349013",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "cebolla troceada hacendado ultracongelada": {
+        "action": "map",
+        "ean": "8402001000584",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "chicles gragea hierbabuena sin azucar hacendado": {
+        "action": "ignore",
+        "ean": null,
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "contramuslos de pollo deshuesados y sin piel": {
+        "action": "map",
+        "ean": "CUSTOM-6X0CUKDG",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "coste de preparacion": {
+        "action": "ignore",
+        "ean": null,
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "desodorante roll on invisible men deliplus antitranspirante": {
+        "action": "ignore",
+        "ean": null,
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "edamame soja verde hacendado ultracongelada": {
+        "action": "map",
+        "ean": "8480000707406",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "escamas de sal marina natural polasal": {
+        "action": "ignore",
+        "ean": null,
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "filetes de sardina ahumada hacendado en aceite de girasol": {
+        "action": "map",
+        "ean": "8480000184368",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "gazpacho tradicional hacendado": {
+        "action": "map",
+        "ean": "8402001019395",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "hamburguesa de lomo de vacuno": {
+        "action": "map",
+        "ean": "8436569263556",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "hamburguesa de vaca madurada": {
+        "action": "map",
+        "ean": "8436569263532",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "huevos medianos m": {
+        "action": "map",
+        "ean": "8436559590389",
+        "multiplier": 12.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "leche desnatada proteinas calcio": {
+        "action": "map",
+        "ean": "8480000106780",
+        "multiplier": 6.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "limpiador banos desinfectante bosque verde": {
+        "action": "ignore",
+        "ean": null,
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "noodles de arroz hacendado": {
+        "action": "map",
+        "ean": "8934563207403",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "pan de molde con 55 centeno hacendado": {
+        "action": "map",
+        "ean": "8480000823021",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "papel higienico doble rollo bosque verde": {
+        "action": "ignore",
+        "ean": null,
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "pasta fresca gnocchi hacendado": {
+        "action": "map",
+        "ean": "8015057003760",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "pasta tortiglioni armando": {
+        "action": "map",
+        "ean": "8005709104839",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "patatas cocidas hacendado": {
+        "action": "map",
+        "ean": "8402001014253",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "pechuga de pavo 92 hacendado lonchas": {
+        "action": "map",
+        "ean": "8480000057105",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "pimiento rojo y verde hacendado ultracongelado": {
+        "action": "map",
+        "ean": "8402001005688",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "preparado de paella y sopa hacendado ultracongelado": {
+        "action": "map",
+        "ean": "8480000620484",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "queso rulo de cabra hacendado": {
+        "action": "map",
+        "ean": "8480000500212",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "refresco coca cola zero azucar zero cafeina": {
+        "action": "map",
+        "ean": "5449000169327",
+        "multiplier": 12.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "salmon ahumado hacendado": {
+        "action": "map",
+        "ean": "2353445011307",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "salsa de soja hacendado": {
+        "action": "map",
+        "ean": "8480000173607",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "salteado de setas hacendado ultracongeladas": {
+        "action": "map",
+        "ean": "8480000610256",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "tortillas de avena 51 hacendado": {
+        "action": "map",
+        "ean": "8480000805317",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "tortitas de legumbres y arroz hacendado": {
+        "action": "map",
+        "ean": "8480000864833",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      },
+      "yogur griego natural ligero hacendado 2 mg": {
+        "action": "map",
+        "ean": "8480000213587",
+        "multiplier": 1.0,
+        "updated_at": "2026-12-06T10:20:01+00:00"
+      }
+    }
+  },
+  "version": 1
+}
