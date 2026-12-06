@@ -46,7 +46,15 @@ services:
       # Traefik labels for Dokploy — LAN IP, served with the mkcert cert
       # uploaded in Dokploy's Certificates settings (SNI-matched, no ACME)
       - "traefik.enable=true"
+      - "traefik.docker.network=dokploy-network"
       - "traefik.http.routers.homestock.rule=Host(`192.168.95.50`)"
       - "traefik.http.routers.homestock.entrypoints=websecure"
       - "traefik.http.routers.homestock.tls=true"
       - "traefik.http.services.homestock.loadbalancer.server.port=8100"
+    networks:
+      - default
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    external: true
