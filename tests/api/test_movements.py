@@ -109,7 +109,7 @@ def test_list_filters_by_product_and_by_reason(client, seed_product) -> None:
     assert [m["reason"] for m in _diary(client, reason="consume")] == ["consume"]
 
 
-def test_list_paginates(client, seed_product) -> None:
+def test_list_with_paging_returns_the_requested_page(client, seed_product) -> None:
     _track(client, seed_product)
     for quantity in (4, 5, 6):
         client.patch("/api/inventory/1", json={"quantity": quantity})

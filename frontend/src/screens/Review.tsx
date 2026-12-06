@@ -182,15 +182,7 @@ function ReviewCard({ candidate, onDone }: ReviewCardProps) {
 
   return (
     <Card>
-      <div className="flex items-center gap-3">
-        <ProductThumbnail imageUrl={candidate.image_url} alt={candidate.name} placeholderIcon="grocery" sizeClass="h-14 w-14" />
-        <div className="min-w-0">
-          <p className="truncate text-body-lg text-on-surface">{candidate.name}</p>
-          {candidate.brand && <p className="text-body-sm text-on-surface-variant">{candidate.brand}</p>}
-        </div>
-      </div>
-      <p className="mt-4 text-body-sm text-on-surface-variant">{describeReviewReason(candidate)}</p>
-      <p className="mt-1 text-body text-on-surface">{`Tienes registrados ${formatQuantity(candidate.quantity)} ${candidate.unit}`}</p>
+      <CardHeader candidate={candidate} />
       <div className="mt-4">
         <QuantityStepper size="sm" editable value={quantity} onChange={setQuantity} />
       </div>
@@ -211,5 +203,32 @@ function ReviewCard({ candidate, onDone }: ReviewCardProps) {
         </Button>
       </div>
     </Card>
+  );
+}
+
+/** Props accepted by {@link CardHeader}. */
+interface CardHeaderProps {
+  candidate: ReviewCandidate;
+}
+
+/**
+ * The top of a review card: the picture, the name, why it is asked about and what is registered.
+ *
+ * @param props - The product.
+ * @returns The header block.
+ */
+function CardHeader({ candidate }: CardHeaderProps) {
+  return (
+    <>
+      <div className="flex items-center gap-3">
+        <ProductThumbnail imageUrl={candidate.image_url} alt={candidate.name} placeholderIcon="grocery" sizeClass="h-14 w-14" />
+        <div className="min-w-0">
+          <p className="truncate text-body-lg text-on-surface">{candidate.name}</p>
+          {candidate.brand && <p className="text-body-sm text-on-surface-variant">{candidate.brand}</p>}
+        </div>
+      </div>
+      <p className="mt-4 text-body-sm text-on-surface-variant">{describeReviewReason(candidate)}</p>
+      <p className="mt-1 text-body text-on-surface">{`Tienes registrados ${formatQuantity(candidate.quantity)} ${candidate.unit}`}</p>
+    </>
   );
 }

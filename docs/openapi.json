@@ -1284,7 +1284,7 @@
   "paths": {
     "/api/health": {
       "get": {
-        "description": "Reports that the service is up.",
+        "description": "Reports that the service is up.\n\nReturns:\n    A body that says the service is running.",
         "operationId": "health_api_health_get",
         "responses": {
           "200": {

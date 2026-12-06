@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { postScan, undoMovement } from "@/api/scan";
-import type { Location, ScanMode, ScanResult } from "@/types";
+import type { Location, ScanMode } from "@/types";
+import type { SheetState } from "@/utils/scanSheet";
 import { describeScan } from "@/utils/scanMessages";
 import { playScanFeedback } from "@/utils/scanFeedback";
 import { describeError } from "@/utils/errors";
@@ -15,11 +16,7 @@ export const SCAN_ERROR_MESSAGE = "No se pudo registrar. Inténtalo de nuevo.";
 /** Shown when an undo could not be done. */
 export const UNDO_ERROR_MESSAGE = "No se pudo deshacer.";
 
-/** What the result sheet is showing. Every state has an id, so a newer one replaces an older one. */
-export type SheetState =
-  | { kind: "result"; id: number; result: ScanResult }
-  | { kind: "undone"; id: number; name: string }
-  | { kind: "error"; id: number; message: string };
+export type { SheetState } from "@/utils/scanSheet";
 
 /** What {@link useBurstScan} needs to know about the screen. */
 interface BurstOptions {
@@ -31,14 +28,11 @@ interface BurstOptions {
 }
 
 /**
- * Scans codes one after another without leaving the screen: each one is sent to the backend,
- * answered with a beep, a vibration and a sheet, and can be undone while the sheet is open.
+ * The sheet that answers a scan: what it shows, and when it closes by itself.
  *
- * @param options - The mode, where new products go, and the session that records purchases.
- * @returns The sheet to show, and the actions to scan a code, undo the last scan and close the sheet.
+ * @returns The sheet to show, a function that shows a new one, and one that closes it.
  */
-export function useBurstScan({ mode, location, session }: BurstOptions) {
-  const queryClient = useQueryClient();
+function useResultSheet() {
   const [sheet, setSheet] = useState<SheetState | null>(null);
   const nextId = useRef(0);
 
@@ -52,11 +46,26 @@ export function useBurstScan({ mode, location, session }: BurstOptions) {
     return () => clearTimeout(timer);
   }, [sheet]);
 
-  const scan = useCallback(
+  const dismiss = useCallback(() => setSheet(null), []);
+  return { sheet, show, dismiss };
+}
+
+/** Function that puts a new state on the result sheet. */
+type ShowSheet = ReturnType<typeof useResultSheet>["show"];
+
+/**
+ * The action that sends one code to the backend and answers with a beep, a vibration and a sheet.
+ *
+ * @param options - The mode, where new products go, and the session that records purchases.
+ * @param show - Puts a state on the result sheet.
+ * @returns A function that scans one EAN.
+ */
+function useScanAction({ mode, location, session }: BurstOptions, show: ShowSheet) {
+  const queryClient = useQueryClient();
+  return useCallback(
     async (ean: string) => {
       try {
-        const body = mode === "purchase" ? { ean, mode, location } : { ean, mode };
-        const result = await postScan(body);
+        const result = await postScan(mode === "purchase" ? { ean, mode, location } : { ean, mode });
         playScanFeedback(describeScan(result).tone);
         if (mode === "purchase") session.recordScan(result);
         show({ kind: "result", result });
@@ -69,23 +78,45 @@ export function useBurstScan({ mode, location, session }: BurstOptions) {
     },
     [mode, location, session, queryClient, show],
   );
+}
 
-  const undo = useCallback(async () => {
+/**
+ * The action that takes back the change the open sheet is showing.
+ *
+ * @param sheet - The sheet that is on screen, if any.
+ * @param session - The shopping session, which loses the unit.
+ * @param show - Puts a state on the result sheet.
+ * @returns A function that undoes the last scan. It does nothing without an undoable sheet.
+ */
+function useUndoAction(sheet: SheetState | null, session: PurchaseSession, show: ShowSheet) {
+  const queryClient = useQueryClient();
+  return useCallback(async () => {
     if (sheet?.kind !== "result" || sheet.result.movement_id == null) return;
     const { result } = sheet;
+    const movementId = result.movement_id as number;
     try {
-      await undoMovement(result.movement_id as number);
-      if (result.mode === "purchase") session.recordUndo(result.ean, result.movement_id as number);
+      await undoMovement(movementId);
+      if (result.mode === "purchase") session.recordUndo(result.ean, movementId);
       show({ kind: "undone", name: result.name ?? result.ean });
       void invalidateStockQueries(queryClient);
     } catch (error) {
-      console.warn(`Undo of ${result.movement_id} failed: ${describeError(error)}`);
+      console.warn(`Undo of ${movementId} failed: ${describeError(error)}`);
       show({ kind: "error", message: UNDO_ERROR_MESSAGE });
     }
   }, [sheet, session, queryClient, show]);
+}
 
-  const dismiss = useCallback(() => setSheet(null), []);
-
+/**
+ * Scans codes one after another without leaving the screen: each one is sent to the backend,
+ * answered with a beep, a vibration and a sheet, and can be undone while the sheet is open.
+ *
+ * @param options - The mode, where new products go, and the session that records purchases.
+ * @returns The sheet to show, and the actions to scan a code, undo the last scan and close the sheet.
+ */
+export function useBurstScan(options: BurstOptions) {
+  const { sheet, show, dismiss } = useResultSheet();
+  const scan = useScanAction(options, show);
+  const undo = useUndoAction(sheet, options.session, show);
   return { sheet, scan, undo, dismiss };
 }
 

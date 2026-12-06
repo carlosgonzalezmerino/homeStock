@@ -1,4 +1,4 @@
-import type { SheetState } from "@/hooks/useBurstScan";
+import type { SheetState } from "@/utils/scanSheet";
 import { describeScan } from "@/utils/scanMessages";
 import { Button } from "./Button";
 import { ProductThumbnail } from "./ProductThumbnail";

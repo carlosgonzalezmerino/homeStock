@@ -22,7 +22,11 @@ def create_app() -> FastAPI:
 
     @app.get("/api/health")
     def health() -> dict[str, str]:
-        """Reports that the service is up."""
+        """Reports that the service is up.
+
+        Returns:
+            A body that says the service is running.
+        """
         return {"status": "ok"}
 
     app.include_router(resolve.router)

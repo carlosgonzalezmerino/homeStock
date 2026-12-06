@@ -168,26 +168,37 @@ interface ShoppingRowProps {
 }
 
 /**
+ * What a line can do: be picked up, change its amount, or go away.
+ *
+ * Taking the amount below 1 removes the line, as the "−" at 1 would suggest.
+ *
+ * @param line - The line.
+ * @returns The three actions, and whether the last change was refused by the server.
+ */
+function useRowActions(line: ShoppingListItemOut) {
+  const update = useUpdateShoppingItem();
+  const remove = useRemoveFromShoppingList();
+  return {
+    toggleChecked: () => update.mutate({ ean: line.ean, body: { checked: !line.checked } }),
+    changeQuantity: (next: number) => {
+      if (next <= 0) remove.mutate(line.ean);
+      else update.mutate({ ean: line.ean, body: { quantity: next } });
+    },
+    remove: () => remove.mutate(line.ean),
+    wasRefused: update.isError,
+  };
+}
+
+/**
  * One line: the picked-up box, the product, how much is at home, the amount to buy, and a way to remove it.
  *
- * Taking the amount below 1 removes the line, as the "−" at 1 would suggest. If the server
- * refuses a change, the line goes back to how it was and says so under itself.
+ * If the server refuses a change, the line goes back to how it was and says so under itself.
  *
  * @param props - The line.
  * @returns A card.
  */
 function ShoppingRow({ line }: ShoppingRowProps) {
-  const navigate = useNavigate();
-  const update = useUpdateShoppingItem();
-  const remove = useRemoveFromShoppingList();
-  const openDetail = () => navigate(`/despensa/${encodeURIComponent(line.ean)}`);
-  const nameClass = line.checked ? "truncate text-body text-on-surface-variant line-through" : "truncate text-body text-on-surface";
-
-  function changeQuantity(next: number) {
-    if (next <= 0) remove.mutate(line.ean);
-    else update.mutate({ ean: line.ean, body: { quantity: next } });
-  }
-
+  const actions = useRowActions(line);
   return (
     <Card dense>
       <div className="flex items-center gap-3">
@@ -195,32 +206,49 @@ function ShoppingRow({ line }: ShoppingRowProps) {
           type="checkbox"
           aria-label={line.name}
           checked={line.checked}
-          onChange={() => update.mutate({ ean: line.ean, body: { checked: !line.checked } })}
+          onChange={actions.toggleChecked}
           className="h-6 w-6 shrink-0 accent-primary"
         />
-        <button type="button" onClick={openDetail} aria-label={`Abrir ${line.name}`} className="shrink-0 rounded-sm">
-          <ProductThumbnail imageUrl={line.image_url} alt="" placeholderIcon="grocery" sizeClass="h-11 w-11" />
-        </button>
-        <button type="button" onClick={openDetail} className="min-w-0 flex-1 text-left">
-          <p className={nameClass}>{line.name}</p>
-          <p className="truncate text-body-sm text-on-surface-variant">{stockLine(line)}</p>
-        </button>
-        <QuantityStepper size="xs" tone="neutral" editable value={line.quantity} onChange={changeQuantity} />
+        <RowProduct line={line} />
+        <QuantityStepper size="xs" tone="neutral" editable value={line.quantity} onChange={actions.changeQuantity} />
         <button
           type="button"
           aria-label={`Quitar ${line.name}`}
-          onClick={() => remove.mutate(line.ean)}
+          onClick={actions.remove}
           className="material-symbols-outlined shrink-0 text-on-surface-variant"
         >
           close
         </button>
       </div>
-      {update.isError && (
+      {actions.wasRefused && (
         <p role="alert" className="mt-2 text-body-sm text-error">
           {UPDATE_ERROR_MESSAGE}
         </p>
       )}
     </Card>
+  );
+}
+
+/**
+ * The thumbnail and the name of a line. Both open the product's detail.
+ *
+ * @param props - The line.
+ * @returns The two buttons, with how much is at home under the name.
+ */
+function RowProduct({ line }: ShoppingRowProps) {
+  const navigate = useNavigate();
+  const openDetail = () => navigate(`/despensa/${encodeURIComponent(line.ean)}`);
+  const nameClass = line.checked ? "truncate text-body text-on-surface-variant line-through" : "truncate text-body text-on-surface";
+  return (
+    <>
+      <button type="button" onClick={openDetail} aria-label={`Abrir ${line.name}`} className="shrink-0 rounded-sm">
+        <ProductThumbnail imageUrl={line.image_url} alt="" placeholderIcon="grocery" sizeClass="h-11 w-11" />
+      </button>
+      <button type="button" onClick={openDetail} className="min-w-0 flex-1 text-left">
+        <p className={nameClass}>{line.name}</p>
+        <p className="truncate text-body-sm text-on-surface-variant">{stockLine(line)}</p>
+      </button>
+    </>
   );
 }
 
