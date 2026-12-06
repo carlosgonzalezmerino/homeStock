@@ -10,6 +10,9 @@ import {
 /** Lifecycle states of the camera scanner. */
 export type ScannerState = "idle" | "starting" | "scanning" | "error";
 
+/** Which camera lens the scanner requests from `getUserMedia`. */
+export type CameraFacingMode = "environment" | "user";
+
 /** Callbacks that connect a {@link BarcodeCameraScanner} to its owner. */
 export interface BarcodeCameraScannerOptions {
   onStateChange: (state: ScannerState, errorMessage: string | null) => void;
@@ -20,6 +23,8 @@ export interface BarcodeCameraScannerOptions {
    * after a code; otherwise the camera stops after the first code. Absent means one shot.
    */
   isContinuous?: () => boolean;
+  /** Asked when opening the camera. Absent defaults to the rear (`environment`) lens. */
+  getFacingMode?: () => CameraFacingMode;
 }
 
 /** Decodes the current video frame. Resolves `null` when the frame holds no code. */
@@ -37,14 +42,23 @@ export const REPEAT_SUPPRESSION_MS = 1500;
 
 const IDEAL_CAMERA_WIDTH = 1280;
 const IDEAL_CAMERA_HEIGHT = 720;
-/** Asks for the rear camera at a size that is enough to read small barcodes. */
-const CAMERA_CONSTRAINTS: MediaStreamConstraints = {
-  video: {
-    facingMode: "environment",
-    width: { ideal: IDEAL_CAMERA_WIDTH },
-    height: { ideal: IDEAL_CAMERA_HEIGHT },
-  },
-};
+const DEFAULT_FACING_MODE: CameraFacingMode = "environment";
+
+/**
+ * Builds `getUserMedia` constraints for the requested lens at HD ideal resolution.
+ *
+ * @param facingMode - Rear (`environment`) or front (`user`) camera.
+ * @returns Media stream constraints for video capture.
+ */
+function buildCameraConstraints(facingMode: CameraFacingMode): MediaStreamConstraints {
+  return {
+    video: {
+      facingMode,
+      width: { ideal: IDEAL_CAMERA_WIDTH },
+      height: { ideal: IDEAL_CAMERA_HEIGHT },
+    },
+  };
+}
 const FRAMES_PER_LOG_LINE = 30;
 const MAX_FRAMES_WITH_ERROR_LOG = 5;
 
@@ -140,18 +154,19 @@ export class BarcodeCameraScanner {
   }
 
   /**
-   * Requests the rear camera. Failures are reported through the error state.
+   * Requests the configured camera lens. Failures are reported through the error state.
    *
    * @returns The camera stream, or `null` when the user denies access or no camera exists.
    */
   private async openCamera(): Promise<MediaStream | null> {
+    const facingMode = this.options.getFacingMode?.() ?? DEFAULT_FACING_MODE;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia(CAMERA_CONSTRAINTS);
-      this.options.onLog("getUserMedia OK");
+      const stream = await navigator.mediaDevices.getUserMedia(buildCameraConstraints(facingMode));
+      this.options.onLog(`getUserMedia OK (${facingMode})`);
       return stream;
     } catch (error) {
       const message = describeError(error);
-      this.options.onLog(`getUserMedia ERR: ${message}`);
+      this.options.onLog(`getUserMedia ERR (${facingMode}): ${message}`);
       this.options.onStateChange("error", message);
       return null;
     }

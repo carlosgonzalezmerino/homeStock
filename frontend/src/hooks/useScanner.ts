@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { BarcodeCameraScanner, type ScannerState } from "@/scanner/BarcodeCameraScanner";
+import { BarcodeCameraScanner, type CameraFacingMode, type ScannerState } from "@/scanner/BarcodeCameraScanner";
 
-export type { ScannerState } from "@/scanner/BarcodeCameraScanner";
+export type { CameraFacingMode, ScannerState } from "@/scanner/BarcodeCameraScanner";
 
 /** Number of diagnostic lines kept for the debug panel. */
 const DEBUG_LOG_LIMIT = 10;
@@ -10,6 +10,8 @@ const DEBUG_LOG_LIMIT = 10;
 export interface UseScannerOptions {
   /** Keep the camera on after a code and keep reading. Can change while the camera runs. */
   continuous?: boolean;
+  /** Preferred camera lens (`environment` rear or `user` front). Takes effect on next `start()`. */
+  facingMode?: CameraFacingMode;
 }
 
 /** Values and actions returned by {@link useScanner}. */
@@ -39,12 +41,16 @@ export function useScanner(onDetect: (code: string) => void, options: UseScanner
   const [debugInfo, setDebugInfo] = useState<string[]>([]);
   const detectRef = useRef(onDetect);
   const continuousRef = useRef(options.continuous ?? false);
-  const [scanner] = useState(() => createScanner(detectRef, continuousRef, setState, setError, setDebugInfo));
+  const facingModeRef = useRef<CameraFacingMode>(options.facingMode ?? "environment");
+  const [scanner] = useState(() =>
+    createScanner(detectRef, continuousRef, facingModeRef, setState, setError, setDebugInfo),
+  );
 
   useEffect(() => {
     detectRef.current = onDetect;
     continuousRef.current = options.continuous ?? false;
-  }, [onDetect, options.continuous]);
+    facingModeRef.current = options.facingMode ?? "environment";
+  }, [onDetect, options.continuous, options.facingMode]);
 
   useEffect(() => {
     const stopScanner = () => scanner.stop();
@@ -79,6 +85,7 @@ export function useScanner(onDetect: (code: string) => void, options: UseScanner
 function createScanner(
   detectRef: { current: (code: string) => void },
   continuousRef: { current: boolean },
+  facingModeRef: { current: CameraFacingMode },
   setState: (state: ScannerState) => void,
   setError: (message: string | null) => void,
   setDebugInfo: (update: (previous: string[]) => string[]) => void,
@@ -93,5 +100,6 @@ function createScanner(
     },
     onDetect: (code) => detectRef.current(code),
     isContinuous: () => continuousRef.current,
+    getFacingMode: () => facingModeRef.current,
   });
 }

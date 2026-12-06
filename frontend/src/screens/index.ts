@@ -8,3 +8,4 @@ export { CustomEntry } from "./CustomEntry";
 export { ShoppingList } from "./ShoppingList";
 export { ReviewPurchase } from "./ReviewPurchase";
 export { Review } from "./Review";
+export { Kitchen } from "./Kitchen";

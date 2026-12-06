@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useTheme } from "@/theme";
 import { isDiagnosticsEnabled, setDiagnosticsEnabled } from "@/utils/diagnostics";
 
@@ -35,6 +36,18 @@ export function Settings() {
         </button>
       </div>
       <DiagnosticsSetting />
+      <Link
+        to="/cocina"
+        className="flex items-center justify-between rounded-lg bg-surface-container p-6 transition hover:bg-surface-container-high"
+      >
+        <div>
+          <p className="text-body-lg text-on-surface">Modo cocina (iPad)</p>
+          <p className="text-body-sm text-on-surface-variant">
+            Pantalla completa de escaneo continuo para retirar o añadir productos en la encimera
+          </p>
+        </div>
+        <span className="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+      </Link>
     </div>
   );
 }
