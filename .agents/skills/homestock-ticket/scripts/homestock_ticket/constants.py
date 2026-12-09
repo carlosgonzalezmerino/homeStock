@@ -1,6 +1,6 @@
 """Named constants for the HomeStock receipt import workflow."""
 
-DEFAULT_API_URL = "http://127.0.0.1:8100"
+DEFAULT_API_URL = "http://127.0.0.1:8101"
 API_URL_ENV_VAR = "HOMESTOCK_API_URL"
 DEFAULT_TIMEOUT_SECONDS = 10
 

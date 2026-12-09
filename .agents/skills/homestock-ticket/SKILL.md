@@ -88,7 +88,7 @@ python3 /mnt/d/codeserver/config/workspace/homeStock/.agents/skills/homestock-ti
 ```
 
 (Override API URL with `--api-url` or `HOMESTOCK_API_URL`; default is
-`http://127.0.0.1:8100`.)
+`http://127.0.0.1:8101`.)
 
 Inspect the JSON returned on `stdout`:
 
